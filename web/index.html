@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erumi — Anime &amp; Manga</title>
+  
+  <!-- Favicon & Branding Icons -->
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#050a0e">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- HLS.js for direct in-browser HLS streaming (bundled for offline use) -->
+  <script src="hls.min.js"></script>
+  <!-- Feather Icons (bundled for offline use) -->
+  <script src="feather.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=2.9.0">
+  <link rel="stylesheet" href="manga.css?v=2.9.0">
+  <link rel="stylesheet" href="erumi_desktop_shell.css?v=2.9.0">
+</head>
+<body>
+
+  <a href="#mainContent" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CAPACITOR / APK SERVER CONNECT SCREEN
+       Shown when running in Android APK and no server is configured.
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="serverConnectScreen" class="server-connect-screen" style="display:none;">
+    <img src="erumi.png" alt="Erumi" class="server-connect-logo">
+    <h1 class="server-connect-title">Connect to Erumi Server</h1>
+    <p class="server-connect-desc">Enter the IP address of the PC running <strong>Erumi Desktop</strong>. Both devices must be on the same Wi-Fi.</p>
+
+    <div class="server-connect-card">
+      <label class="server-connect-label" for="serverIpInput">Server Address</label>
+      <input id="serverIpInput" type="url" inputmode="url" autocomplete="off"
+        class="server-connect-input" placeholder="http://192.168.0.10:3000">
+      <p id="serverConnectError" class="server-connect-error" style="display:none;" role="alert"></p>
+      <button type="button" onclick="window._erumiConnectServer()" id="serverConnectBtn" class="btn btn-primary server-connect-btn">
+        <span>Connect</span>
+        <i data-feather="arrow-right"></i>
+      </button>
+    </div>
+
+    <p class="server-connect-hint">
+      Browser users: just open <strong>http://localhost:3000</strong> directly.
+    </p>
+  </div>
+
+  <!-- Left Vertical Sidebar (Desktop) -->
+  <aside id="yorumiSidebar" class="yorumi-sidebar" aria-label="Application sidebar">
+    <div>
+      <button type="button" class="yorumi-sidebar-brand" onclick="window.yorumiShell.goHome()" aria-label="Erumi Home">
+        <img src="erumi.png" alt="Erumi">
+        <div class="yorumi-sidebar-brand-text">
+          <span class="yorumi-sidebar-brand-name">ERUMI</span>
+          <span class="yorumi-sidebar-brand-sub">DESKTOP</span>
+        </div>
+      </button>
+
+      <nav class="yorumi-sidebar-group" aria-label="Primary">
+        <div class="yorumi-sidebar-label">Discover</div>
+        <button type="button" class="yorumi-nav-item active" data-ytab="home" aria-current="page" onclick="window.yorumiShell.goHome()" title="Anime Home">
+          <i data-feather="tv"></i>
+          <span class="yorumi-nav-text">Anime</span>
+        </button>
+        <button type="button" class="yorumi-nav-item" data-ytab="manga" onclick="window.yorumiShell.goManga()" title="Manga & Manhua">
+          <i data-feather="book-open"></i>
+          <span class="yorumi-nav-text">Manga / Manhua</span>
+        </button>
+        <button type="button" class="yorumi-nav-item" data-ytab="search" onclick="window.yorumiShell.goSearch()" title="Search Anime">
+          <i data-feather="compass"></i>
+          <span class="yorumi-nav-text">Explore</span>
+        </button>
+
+        <div class="yorumi-sidebar-label">Library</div>
+        <button type="button" class="yorumi-nav-item" data-ytab="library" onclick="window.yorumiShell.goLibrary()" title="Library">
+          <i data-feather="bookmark"></i>
+          <span class="yorumi-nav-text">Library</span>
+          <span id="yorumiLibraryBadge" class="yorumi-nav-badge" data-count="0">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="yorumi-sidebar-group" aria-label="System">
+      <button type="button" class="yorumi-nav-item" onclick="window.yorumiShell.openLan()" title="Mobile / LAN Share">
+        <i data-feather="smartphone"></i>
+        <span class="yorumi-nav-text">Mobile / LAN</span>
+      </button>
+      <button type="button" class="yorumi-nav-item" onclick="window.yorumiShell.openAbout()" title="About Erumi">
+        <i data-feather="info"></i>
+        <span class="yorumi-nav-text">About</span>
+      </button>
+      <button type="button" class="yorumi-nav-item" onclick="window.yorumiShell.openSettings()" title="Settings">
+        <i data-feather="settings"></i>
+        <span class="yorumi-nav-text">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Header (Frameless Desktop Titlebar + Mobile Header) -->
+  <header class="header pywebview-drag-region">
+    <div class="header-inner container">
+      <div class="yorumi-header-left">
+        <button type="button" id="sidebarToggleBtn" class="yorumi-sidebar-toggle" onclick="window.yorumiShell.toggleSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="yorumiSidebar">
+          <i data-feather="sidebar" style="width:16px;height:16px;"></i>
+        </button>
+        <span id="yorumiModePill" class="yorumi-mode-pill">ANIME</span>
+      </div>
+      <!-- Left: Brand Logo & Mascot (mobile) -->
+      <button type="button" class="brand" onclick="app.loadLatest()" aria-label="Erumi Home">
+        <img class="brand-mascot-img" src="erumi.png" alt="Erumi Mascot">
+        <div class="brand-text">
+          <span class="brand-name">ERUMI</span>
+          <span class="brand-tag">STREAM</span>
+        </div>
+      </button>
+
+      <!-- Center: Desktop Search Bar (Hidden on Mobile) -->
+      <div class="search-container desktop-search-only">
+        <i data-feather="search" class="search-icon"></i>
+        <label for="searchInput" class="visually-hidden">Search anime</label>
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-input" 
+          placeholder="Search anime... (Press '/' to focus)" 
+          autocomplete="off"
+        >
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search" style="display: none;">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <!-- Right: Legacy Nav Links (hidden on desktop, holds #watchlistCount source) -->
+      <nav class="nav-links" aria-label="Compact">
+        <button type="button" class="nav-btn active" data-tab="latest" onclick="document.getElementById('mangaView').style.display='none'; app.loadLatest()">
+          <i data-feather="home"></i>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="manga" onclick="window.erumiManga.openView()">
+          <i data-feather="book-open"></i>
+          <span>Manga</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="search" onclick="app.showSearchView()">
+          <i data-feather="search"></i>
+          <span>Search</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="library" onclick="app.showLibrary()">
+          <i data-feather="bookmark"></i>
+          <span>Library</span>
+          <span id="watchlistCount" class="badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" onclick="app.openAboutModal()">
+          <i data-feather="info"></i>
+          <span>About</span>
+        </button>
+        <button type="button" class="nav-btn" onclick="app.openSettingsModal()">
+          <i data-feather="settings"></i>
+          <span>Settings</span>
+        </button>
+        <button type="button" class="nav-btn btn-lan desktop-only-btn" onclick="app.openLanModal()" title="Watch on Phone / Other Devices on Same Wi-Fi">
+          <i data-feather="smartphone"></i>
+          <span>Mobile / LAN</span>
+        </button>
+      </nav>
+
+      <!-- Right Header Actions (Mobile & Desktop Window Controls) -->
+      <div class="header-right-actions">
+        <button type="button" class="mobile-header-btn mobile-only-btn" onclick="app.showSearchView()" title="Search Anime" aria-label="Search Anime">
+          <i data-feather="search"></i>
+        </button>
+        <button type="button" class="mobile-header-btn mobile-only-btn" onclick="app.openSettingsModal()" title="Settings" aria-label="Settings">
+          <i data-feather="settings"></i>
+        </button>
+        <div id="desktopWindowControls" class="desktop-window-controls" aria-label="Window controls">
+          <button type="button" class="win-ctrl-btn" data-win-action="minimize" onclick="window.yorumiShell.minimizeWindow()" title="Minimize" aria-label="Minimize">
+            <i data-feather="minus"></i>
+          </button>
+          <button type="button" id="winMaxBtn" class="win-ctrl-btn" data-win-action="maximize" onclick="window.yorumiShell.toggleMaximizeWindow()" title="Maximize" aria-label="Maximize">
+            <i data-feather="square"></i>
+          </button>
+          <button type="button" class="win-ctrl-btn close" data-win-action="close" onclick="window.yorumiShell.closeWindow()" title="Close" aria-label="Close">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="mainContent" class="main-content" tabindex="-1">
+    
+    <!-- ═════════════════════════════════════════════════════
+         1. BROWSE VIEW (Home, Latest, Hero, Continue Watching)
+         ═════════════════════════════════════════════════════ -->
+    <div id="browseView" class="view-container">
+      
+      <!-- Streaming Platform Hero Showcase (Left Info + Right 3-Card Carousel) -->
+      <section id="heroSection" class="hero-streaming-banner container">
+        <div class="hero-banner-inner">
+          <div class="hero-bg" id="heroBg"></div>
+          <div class="hero-gradient-overlay"></div>
+          
+          <div class="hero-banner-content">
+            
+            <!-- LEFT SIDE: Title, Badges, Synopsis & Actions -->
+            <div class="hero-left-col">
+              <h1 class="hero-title" id="heroTitle">Discover Anime with Erumi</h1>
+              
+              <div class="hero-badge-row">
+                <span class="badge badge-status" id="heroStatusBadge">
+                  <span class="status-green-dot"></span>
+                  <span id="heroStatusText">RELEASING</span>
+                </span>
+                <span class="badge badge-type" id="heroTypeBadge">TV</span>
+                <span class="badge badge-score" id="heroScore" style="display:none;"><i data-feather="star"></i><span id="heroScoreText">8.5</span></span>
+                <span class="badge badge-sub" id="heroYear">2026</span>
+                <span class="badge badge-sub" id="heroEps">HD · Sub/Dub</span>
+              </div>
+
+              <p class="hero-desc" id="heroDesc">
+                Instant high-quality anime streaming with ad-free HLS playback. Select any featured title from the carousel or search to start watching.
+              </p>
+
+              <div class="hero-actions-row">
+                <button type="button" class="btn btn-primary btn-hero-watch" id="heroPlayBtn" onclick="app.heroAction()">
+                  <i data-feather="play"></i>
+                  <span>Watch Now</span>
+                </button>
+                <button type="button" class="btn btn-glass btn-hero-detail" id="heroSaveBtn" onclick="app.toggleHeroWatchlist()">
+                  <i data-feather="bookmark"></i>
+                  <span id="heroSaveText">Save to Library</span>
+                </button>
+              </div>
+
+              <!-- Pagination Indicator Dots + Pause/Play Control -->
+              <div class="hero-controls-row">
+                <div class="hero-dots-indicator" id="heroDotsIndicator" role="tablist" aria-label="Featured anime slides">
+                  <!-- Injected via JavaScript -->
+                </div>
+                <button type="button" id="heroAutoPlayBtn" class="hero-autoplay-btn" onclick="app.toggleCarouselAutoPlay()" aria-label="Pause carousel" title="Pause carousel">
+                  <i data-feather="pause"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE: 3D 3-Card Overlapping Carousel -->
+            <div class="hero-right-col">
+              <div class="hero-3d-carousel" id="hero3DCarousel">
+                
+                <!-- Left Prev Card -->
+                <div class="carousel-3d-card card-prev" id="cardPrev" onclick="app.slide3DCarousel(-1)" title="Previous Anime">
+                  <img id="imgCardPrev" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Previous Anime">
+                  <div class="card-glass-reflection"></div>
+                </div>
+
+                <!-- Center Active Card -->
+                <div class="carousel-3d-card card-active" id="cardActive" onclick="app.heroAction()" title="Watch Now">
+                  <img id="imgCardActive" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Active Featured Anime">
+                  <div class="card-glass-reflection"></div>
+                  <div class="card-center-play">
+                    <i data-feather="play"></i>
+                  </div>
+                </div>
+
+                <!-- Right Next Card -->
+                <div class="carousel-3d-card card-next" id="cardNext" onclick="app.slide3DCarousel(1)" title="Next Anime">
+                  <img id="imgCardNext" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Next Anime">
+                  <div class="card-glass-reflection"></div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════════════════════════════════════════════════
+           CONTINUE WATCHING SHELF (Home Screen)
+           ═════════════════════════════════════════════════════ -->
+      <section id="continueWatchingSection" class="container continue-section" style="display: none;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <div class="continue-header-icon-title">
+              <i data-feather="play-circle" class="continue-header-icon"></i>
+              <h2 class="section-title">Continue Watching</h2>
+            </div>
+            <span class="section-subtitle">Pick up right where you left off</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-glass" onclick="app.clearAllHistory()">Clear History</button>
+        </div>
+
+        <div class="continue-cards-shelf" id="continueCardsShelf">
+          <!-- Injected via JavaScript -->
+        </div>
+      </section>
+
+      <!-- Recommendations Section -->
+      <section id="recommendationsSection" class="container section-feed reco-section" style="display: none;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 class="section-title">Recommended For You</h2>
+            <span class="section-subtitle" id="recommendationsSubtitle">Playable anime picked for you</span>
+          </div>
+        </div>
+        <div class="reco-shelf-row">
+          <button type="button" class="reco-scroll-btn" id="recoScrollPrev" aria-label="Scroll recommendations left" onclick="app.scrollRecoShelf(-1)">
+            <i data-feather="chevron-left"></i>
+          </button>
+          <div class="reco-shelf-viewport">
+            <div id="recommendationsGrid" class="reco-cards-shelf"></div>
+          </div>
+          <button type="button" class="reco-scroll-btn" id="recoScrollNext" aria-label="Scroll recommendations right" onclick="app.scrollRecoShelf(1)">
+            <i data-feather="chevron-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Content Feed Section -->
+      <section class="container section-feed">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2 class="section-title" id="sectionTitle">Latest Releases</h2>
+            <span class="section-subtitle" id="sectionSubtitle">Top 18 recently updated anime</span>
+          </div>
+          <div class="filter-pills" id="categoryPills">
+            <button type="button" class="pill active" id="pillLatest" onclick="app.loadLatest()">Latest</button>
+            <button type="button" class="pill" id="pillLibrary" onclick="app.showLibrary()">Library</button>
+          </div>
+        </div>
+
+        <!-- Library Filter Bar (shown only in Library view, outside the card grid) -->
+        <div id="libraryFilterBar" class="library-filter-bar" style="display:none;"></div>
+
+        <!-- Genre Filter Chips Row -->
+        <div class="genre-chips-row" id="genreChipsRow">
+          <button class="genre-chip-btn active" data-genre="All" onclick="app.loadGenreFilter('All')">All</button>
+          <button class="genre-chip-btn" data-genre="Action" onclick="app.loadGenreFilter('Action')">Action</button>
+          <button class="genre-chip-btn" data-genre="Adventure" onclick="app.loadGenreFilter('Adventure')">Adventure</button>
+          <button class="genre-chip-btn" data-genre="Comedy" onclick="app.loadGenreFilter('Comedy')">Comedy</button>
+          <button class="genre-chip-btn" data-genre="Drama" onclick="app.loadGenreFilter('Drama')">Drama</button>
+          <button class="genre-chip-btn" data-genre="Fantasy" onclick="app.loadGenreFilter('Fantasy')">Fantasy</button>
+          <button class="genre-chip-btn" data-genre="Romance" onclick="app.loadGenreFilter('Romance')">Romance</button>
+          <button class="genre-chip-btn" data-genre="Sci-Fi" onclick="app.loadGenreFilter('Sci-Fi')">Sci-Fi</button>
+          <button class="genre-chip-btn" data-genre="Mystery" onclick="app.loadGenreFilter('Mystery')">Mystery</button>
+          <button class="genre-chip-btn" data-genre="Horror" onclick="app.loadGenreFilter('Horror')">Horror</button>
+          <button class="genre-chip-btn" data-genre="Sports" onclick="app.loadGenreFilter('Sports')">Sports</button>
+          <button class="genre-chip-btn" data-genre="Supernatural" onclick="app.loadGenreFilter('Supernatural')">Supernatural</button>
+          <button class="genre-chip-btn" data-genre="Thriller" onclick="app.loadGenreFilter('Thriller')">Thriller</button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loader" class="loader-container" style="display: none;">
+          <div class="loader-mascot-wrap">
+            <img class="loader-mascot-img" src="erumi.png" alt="Loading...">
+          </div>
+          <div class="spinner"></div>
+          <p class="loader-text" id="loaderText">Fetching anime data...</p>
+        </div>
+
+        <!-- Error / Empty State with Mascot -->
+        <div id="errorState" class="empty-state" style="display: none;">
+          <div class="empty-mascot-wrap">
+            <img class="empty-state-mascot" src="erumi.png" alt="Erumi Mascot">
+          </div>
+          <h3 id="errorTitle">Something went wrong</h3>
+          <p id="errorMessage">Could not fetch anime catalog right now.</p>
+          <div class="empty-actions" id="emptyActions">
+            <button type="button" class="btn btn-primary" onclick="app.retryLastAction()">Retry</button>
+          </div>
+        </div>
+
+        <!-- Anime Cards Grid -->
+        <div id="animeGrid" class="anime-grid">
+          <!-- Injected via JavaScript -->
+        </div>
+      </section>
+    </div>
+
+
+    <!-- ═════════════════════════════════════════════════════
+         2. DEDICATED SEARCH PAGE VIEW (Clean Mobile & Desktop)
+         ═════════════════════════════════════════════════════ -->
+    <div id="searchView" class="view-container search-view container" style="display: none;">
+      
+      <!-- Search Page Header Hero -->
+      <div class="search-page-hero">
+        <h2 class="search-page-heading">Search Anime</h2>
+        <p class="search-page-sub">Find series, movies, and episodes across the Erumi catalog</p>
+        
+        <div class="search-page-input-wrap">
+          <i data-feather="search" class="search-page-icon"></i>
+          <label for="searchPageInput" class="visually-hidden">Search anime title</label>
+          <input 
+            type="text" 
+            id="searchPageInput" 
+            class="search-page-input" 
+            placeholder="Type anime title (e.g. Solo Leveling, Frieren)..." 
+            autocomplete="off"
+          >
+          <button type="button" id="searchPageClearBtn" class="search-page-clear-btn" aria-label="Clear search query" style="display: none;" onclick="app.clearSearchPage()">
+            <i data-feather="x"></i>
+          </button>
+        </div>
+
+        <!-- Quick Trending Search Tags -->
+        <div class="search-tags-section">
+          <span class="search-tags-label">Popular Searches:</span>
+          <div class="search-tags-list">
+            <button class="search-tag-chip" onclick="app.searchByTag('Solo Leveling')">Solo Leveling</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('Jujutsu Kaisen')">Jujutsu Kaisen</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('Frieren')">Frieren</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('Demon Slayer')">Demon Slayer</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('One Piece')">One Piece</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('Bleach')">Bleach</button>
+            <button class="search-tag-chip" onclick="app.searchByTag('Attack on Titan')">Attack on Titan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Results Area -->
+      <div class="search-results-section">
+        <div class="search-results-header" id="searchResultsHeader" style="display: none;">
+          <h3 class="search-results-title" id="searchResultsTitle">Results</h3>
+          <span class="search-results-count" id="searchResultsCount">0 titles found</span>
+        </div>
+
+        <!-- Search Loading State -->
+        <div id="searchLoader" class="loader-container" style="display: none;">
+          <div class="spinner"></div>
+          <p class="loader-text" id="searchLoaderText">Searching anime...</p>
+        </div>
+
+        <!-- Search Empty State -->
+        <div id="searchEmptyState" class="empty-state" style="display: none;">
+          <div class="empty-mascot-wrap">
+            <img class="empty-state-mascot" src="erumi.png" alt="Erumi Mascot">
+          </div>
+          <h3 id="searchEmptyTitle">No anime found</h3>
+          <p id="searchEmptyMessage">Try searching with different keywords or check spelling.</p>
+        </div>
+
+        <!-- Search Results Grid -->
+        <div id="searchResultsGrid" class="anime-grid">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ═════════════════════════════════════════════════════
+         3. WATCH PAGE VIEW (Full Cinema Streaming Experience)
+         ═════════════════════════════════════════════════════ -->
+    <div id="watchView" class="view-container watch-view container" style="display: none;">
+      
+      <!-- Top Navigation Breadcrumbs -->
+      <div class="watch-nav-bar">
+        <button type="button" class="btn btn-sm btn-glass btn-back" onclick="app.goBackFromWatch()">
+          <i data-feather="arrow-left"></i>
+          <span>Back</span>
+        </button>
+        <div class="watch-breadcrumbs">
+          <span id="watchBreadcrumbAnime" class="crumb-anime">Anime Title</span>
+          <span class="crumb-sep">/</span>
+          <span id="watchBreadcrumbEp" class="crumb-ep">Episode 1</span>
+        </div>
+      </div>
+
+      <!-- Main Watch Layout (Video on Left, Episodes on Right) -->
+      <div class="watch-layout">
+        
+        <!-- Left Column: Video Player & Details -->
+        <div class="watch-main-column">
+          
+          <!-- Cinema Video Container -->
+          <div class="player-cinema-frame">
+            <div class="video-container" id="videoContainer">
+              <video id="videoPlayer" class="video-element" controls playsinline crossorigin="anonymous"></video>
+              <div id="videoSubtitlesOverlay" class="video-subtitles-overlay" style="display: none;"></div>
+              <div id="videoLoader" class="video-loader" style="display: none;">
+                <img class="loader-mascot-mini" src="erumi.png" alt="Streaming...">
+                <div class="spinner"></div>
+                <span id="videoStatusText">Resolving stream URL...</span>
+              </div>
+              <!-- In-Player Error Recovery Overlay -->
+              <div id="inplayerErrorOverlay" class="inplayer-error-overlay" style="display:none;">
+                <div class="inplayer-error-icon">
+                  <i data-feather="alert-triangle"></i>
+                </div>
+                <p class="inplayer-error-title" id="inplayerErrorTitle">Stream Failed</p>
+                <p class="inplayer-error-msg" id="inplayerErrorMsg">Could not load this episode. Try a different server or audio track.</p>
+                <div class="inplayer-error-actions">
+                  <button class="btn btn-sm btn-primary" onclick="app.retryStream()">
+                    <i data-feather="refresh-cw"></i> Retry
+                  </button>
+                  <button class="btn btn-sm btn-glass" onclick="app.playNextEpisode()">
+                    <i data-feather="skip-forward"></i> Next Ep
+                  </button>
+                  <button class="btn btn-sm btn-glass" onclick="app.toggleSubDub()">
+                    <i data-feather="headphones"></i> Switch Audio
+                  </button>
+                  <button class="btn btn-sm btn-glass" onclick="app.launchInMpv()">
+                    <i data-feather="external-link"></i> MPV
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Action Bar -->
+          <div class="watch-action-bar">
+            <div class="action-bar-left">
+              <button class="btn btn-sm btn-glass" id="prevEpBtn" onclick="app.playPrevEpisode()">
+                <i data-feather="skip-back"></i>
+                <span>Prev</span>
+              </button>
+              <button class="btn btn-sm btn-glass" id="nextEpBtn" onclick="app.playNextEpisode()">
+                <span>Next</span>
+                <i data-feather="skip-forward"></i>
+              </button>
+              
+              <label class="auto-next-toggle" title="Automatically play next episode when finished">
+                <input type="checkbox" id="autoNextCheck" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Auto-Next</span>
+              </label>
+            </div>
+
+            <div class="action-bar-right">
+              <!-- Sub/Dub Quick Toggle -->
+              <button class="sub-dub-toggle-btn" id="subDubToggleBtn" onclick="app.toggleSubDub()" title="Toggle Sub/Dub">
+                <i data-feather="headphones"></i>
+                <span id="subDubToggleText">SUB</span>
+              </button>
+              <!-- Skip Intro Button (shown during intro window) -->
+              <button type="button" class="skip-intro-btn" id="skipIntroBtn" onclick="app.skipIntro()" title="Skip forward 85 seconds">
+                <i data-feather="fast-forward"></i>
+                <span>Skip +85s</span>
+              </button>
+              <!-- Playback Speed Control -->
+              <div class="speed-control-wrap" id="speedControlWrap">
+                <button class="speed-control-btn" id="speedControlBtn" onclick="app.toggleSpeedDropdown()" title="Playback Speed">
+                  <i data-feather="zap"></i>
+                  <span id="speedLabel">1×</span>
+                </button>
+                <div class="speed-dropdown" id="speedDropdown">
+                  <button class="speed-dropdown-item" onclick="app.setPlaybackSpeed(0.5)">0.5×</button>
+                  <button class="speed-dropdown-item" onclick="app.setPlaybackSpeed(0.75)">0.75×</button>
+                  <button class="speed-dropdown-item active" onclick="app.setPlaybackSpeed(1)">1× (Normal)</button>
+                  <button class="speed-dropdown-item" onclick="app.setPlaybackSpeed(1.25)">1.25×</button>
+                  <button class="speed-dropdown-item" onclick="app.setPlaybackSpeed(1.5)">1.5×</button>
+                  <button class="speed-dropdown-item" onclick="app.setPlaybackSpeed(2)">2×</button>
+                </div>
+              </div>
+              <div class="subtitle-select-wrap" id="subtitleSelectWrap" title="Subtitle Track">
+                <i data-feather="message-square" style="width: 14px; height: 14px; margin-right: 6px; color: var(--primary);"></i>
+                <select id="subtitleSelect" class="subtitle-select">
+                  <option value="off">Subs: Off</option>
+                  <option value="en" selected>Subs: English</option>
+                </select>
+              </div>
+              <button class="btn btn-sm btn-glass mobile-only-btn" id="fullscreenBtn" onclick="app.toggleFullscreen()" title="Fullscreen">
+                <i data-feather="maximize"></i>
+                <span>Fullscreen</span>
+              </button>
+              <button class="btn btn-sm btn-glass" id="mpvLaunchBtn" onclick="app.launchInMpv()" title="Stream natively in MPV desktop player">
+                <i data-feather="external-link"></i>
+                <span>MPV</span>
+              </button>
+              <button class="btn btn-sm btn-glass" id="watchSaveBtn" onclick="app.toggleCurrentWatchlist()">
+                <i data-feather="bookmark"></i>
+                <span id="watchSaveText">Save</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Anime Metadata & Details Card -->
+          <div class="watch-details-card">
+            <div class="watch-meta-head">
+              <div class="watch-title-wrap">
+                <h1 id="watchAnimeTitle" class="watch-title">Anime Title</h1>
+                <p id="watchAnimeSub" class="watch-sub">Japanese Romanized Title</p>
+              </div>
+              <div class="watch-badges">
+                <span class="badge badge-accent" id="watchEpBadge">Episode 1</span>
+                <span class="badge badge-sub" id="watchYearBadge">2026</span>
+                <span class="badge badge-score" id="watchScoreBadge" style="display:none;"><i data-feather="star"></i><span id="watchScoreText">8.5</span></span>
+                <span class="badge badge-sub" id="watchQualityBadge">HD 1080p</span>
+              </div>
+            </div>
+            <div class="watch-divider"></div>
+            <div class="watch-info-section">
+              <h4 class="info-heading">About this series</h4>
+              <p id="watchAnimeDesc" class="info-text">
+                Stream episodes in high definition with instant HLS streaming. Use the episode list below/right to jump between episodes.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Episode List Drawer / Sidebar -->
+        <aside class="watch-sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title-wrap">
+              <h3 class="sidebar-title">Episodes</h3>
+              <span id="sidebarEpCount" class="sidebar-count">0 episodes</span>
+            </div>
+            <!-- Season / Franchise Dropdown Switcher (populated by JS) -->
+            <div class="season-switcher-wrap" id="seasonSwitcherWrap" style="display:none;">
+              <button class="season-select-btn" id="seasonSelectBtn" type="button" onclick="app.toggleSeasonDropdown()" title="Switch Season / Franchise">
+                <i data-feather="layers" class="season-select-icon"></i>
+                <span class="season-select-label" id="seasonSelectLabel">Season 1</span>
+                <i data-feather="chevron-down" class="season-select-arrow" id="seasonSelectArrow"></i>
+              </button>
+              <div class="season-dropdown-menu" id="seasonDropdownMenu">
+                <!-- Dropdown options injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Episode Jump & Range Selector -->
+          <div class="sidebar-controls">
+            <div class="ep-search-wrap">
+              <i data-feather="hash"></i>
+              <label for="epJumpInput" class="visually-hidden">Jump to episode number</label>
+              <input type="number" id="epJumpInput" placeholder="Ep #" min="1">
+              <button type="button" class="btn btn-sm btn-primary" onclick="app.jumpToEpisode()">Go</button>
+            </div>
+            <div class="ep-range-tabs" id="epRangeTabs">
+              <!-- Range tabs -->
+            </div>
+          </div>
+
+          <!-- Scrollable Episode Items List -->
+          <div class="sidebar-episodes-list" id="sidebarEpisodesList">
+            <!-- Injected via JavaScript -->
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <div id="mangaView" class="view-container" style="display:none;"></div>
+  </main>
+
+  <!-- ═════════════════════════════════════════════════════
+       4. ABOUT US MODAL (Featuring Erumi Mascot)
+       ═════════════════════════════════════════════════════ -->
+  <div id="aboutModal" class="modal" role="dialog" aria-modal="true" aria-label="About Erumi">
+    <div class="modal-backdrop" onclick="app.closeAboutModal()"></div>
+    <div class="modal-dialog about-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title">About Erumi Stream</h3>
+          <span class="modal-subtitle">Fast, Ad-Free Anime Streaming Engine</span>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close About dialog" onclick="app.closeAboutModal()">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="about-modal-body">
+        <div class="about-mascot-hero">
+          <div class="about-mascot-glow"></div>
+          <img src="erumi.png" alt="Erumi Mascot" class="about-mascot-large">
+          <div class="about-mascot-badge">Meet Erumi</div>
+        </div>
+
+        <div class="about-text-content">
+          <h4>Welcome to Erumi!</h4>
+          <p>
+            Erumi is an open-source, cinema-grade anime streaming platform designed to give you an ad-free, ultra-responsive watching experience powered by the Yorumi backend engine.
+          </p>
+
+          <div class="about-features-grid">
+            <div class="about-feature-item">
+              <i data-feather="shield"></i>
+              <div>
+                <strong>100% Ad-Free & Private</strong>
+                <span>Zero trackers, zero popups, zero sponsored interruptions.</span>
+              </div>
+            </div>
+            <div class="about-feature-item">
+              <i data-feather="tv"></i>
+              <div>
+                <strong>Multi-Device LAN Stream</strong>
+                <span>Stream seamlessly to your Phone, Tablet, or TV on the same Wi-Fi.</span>
+              </div>
+            </div>
+            <div class="about-feature-item">
+              <i data-feather="zap"></i>
+              <div>
+                <strong>Fast HLS Direct Play</strong>
+                <span>Instant CDN proxy bypass with sub/dub and MPV player support.</span>
+              </div>
+            </div>
+            <div class="about-feature-item">
+              <i data-feather="star"></i>
+              <div>
+                <strong>AniList Metadata</strong>
+                <span>High-resolution posters, synopses, and community ratings.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-footer-meta">
+            <span>Version 2.9.0 · Teal Cinema Edition</span>
+            <span>Built for anime fans everywhere</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════
+       5. MOBILE / LAN ACCESS MODAL (QR Code + Mascot)
+       ═════════════════════════════════════════════════════ -->
+  <div id="lanModal" class="modal" role="dialog" aria-modal="true" aria-label="LAN Access">
+    <div class="modal-backdrop" onclick="app.closeLanModal()"></div>
+    <div class="modal-dialog lan-dialog">
+      <div class="modal-header">
+        <div class="lan-header-with-mascot">
+          <img class="lan-mascot-avatar" src="erumi.png" alt="Erumi Mascot">
+          <div class="modal-title-wrap">
+            <h3 class="modal-title">Watch with Erumi Anywhere!</h3>
+            <span class="modal-subtitle">Stream on Phone, Tablet, or TV on Same Wi-Fi</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close LAN dialog" onclick="app.closeLanModal()">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      <div class="lan-modal-body">
+        <div class="qr-container">
+          <img id="lanQrImage" class="qr-image" style="display:none;" alt="Scan QR Code to Pair Erumi Android">
+          <p id="lanQrFallback" class="qr-fallback" style="display:none;">QR code unavailable. Enter the URL &amp; pairing code below.</p>
+          <p class="qr-label">Scan in Erumi Android → Settings → Desktop Sync → Scan QR</p>
+        </div>
+        <div class="lan-url-box">
+          <span class="url-label">Or open this address in your browser:</span>
+          <div class="url-copy-row">
+            <label for="lanUrlInput" class="visually-hidden">Local network server URL</label>
+            <input type="text" id="lanUrlInput" readonly value="">
+            <button type="button" class="btn btn-sm btn-primary" onclick="app.copyLanUrl()">
+              <i data-feather="copy"></i>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="lan-url-box" id="lanSyncCodeBox">
+          <span class="url-label">Android App Sync Pairing Code:</span>
+          <div class="url-copy-row">
+            <label for="lanSyncCodeInput" class="visually-hidden">Android sync pairing code</label>
+            <input type="text" id="lanSyncCodeInput" class="lan-sync-code-input" readonly value="------">
+            <button type="button" class="btn btn-sm btn-primary" onclick="app.copySyncCode()">
+              <i data-feather="copy"></i>
+              <span>Copy</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-glass" onclick="app.regenerateSyncCode()" title="Generate new pairing code" aria-label="Generate new pairing code">
+              <i data-feather="refresh-cw"></i>
+            </button>
+          </div>
+          <div class="lan-sync-status-row">
+            <span id="lanSyncStatusText">Not synced yet</span>
+            <button type="button" class="btn btn-sm btn-glass" onclick="app.refreshSyncedData(true)">Refresh</button>
+          </div>
+        </div>
+        <div class="lan-tip">
+          <i data-feather="wifi"></i>
+          <span>In Erumi Android → Settings → Desktop Sync, enter the Server URL and Pairing Code on the same Wi-Fi.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════
+       6. SETTINGS & DASHBOARD MODAL
+       ═════════════════════════════════════════════════════ -->
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-label="Erumi Settings">
+    <div class="modal-backdrop" onclick="app.closeSettingsModal()"></div>
+    <div class="modal-dialog settings-dialog">
+      <div class="modal-header">
+        <div class="settings-header-title">
+          <i data-feather="sliders" class="settings-icon-header"></i>
+          <div class="modal-title-wrap">
+            <h3 class="modal-title">Erumi Settings</h3>
+            <span class="modal-subtitle">Server, Streaming & Performance Dashboard</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close Settings dialog" onclick="app.closeSettingsModal()">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <div class="settings-modal-body">
+        <!-- Settings Sidebar Tabs -->
+        <div class="settings-tabs">
+          <button class="settings-tab-btn active" id="tabBtn_playback" onclick="app.switchSettingsTab('playback')">
+            <i data-feather="play-circle"></i>
+            <span>Playback</span>
+          </button>
+          <button class="settings-tab-btn" id="tabBtn_server" onclick="app.switchSettingsTab('server')">
+            <i data-feather="server"></i>
+            <span>Server & LAN</span>
+          </button>
+          <button class="settings-tab-btn" id="tabBtn_cache" onclick="app.switchSettingsTab('cache')">
+            <i data-feather="database"></i>
+            <span>Cache & Data</span>
+          </button>
+          <button class="settings-tab-btn" id="tabBtn_system" onclick="app.switchSettingsTab('system')">
+            <i data-feather="cpu"></i>
+            <span>Engine Info</span>
+          </button>
+        </div>
+
+        <!-- Settings Content Panes -->
+        <div class="settings-panes">
+          
+          <!-- Pane 1: Playback -->
+          <div id="panePlayback" class="settings-pane active">
+            <h4 class="settings-pane-heading">Playback Preferences</h4>
+            <div class="setting-group">
+              <label class="setting-label" for="settingQuality">Preferred Stream Quality</label>
+              <select id="settingQuality" class="setting-select">
+                <option value="1080p">1080p Full HD (Default)</option>
+                <option value="720p">720p HD</option>
+                <option value="auto">Auto / Source Adaptive</option>
+              </select>
+              <span class="setting-desc">Highest available quality will be selected automatically.</span>
+            </div>
+
+            <div class="setting-group">
+              <label class="setting-label" for="settingAudio">Default Audio / Format</label>
+              <select id="settingAudio" class="setting-select">
+                <option value="sub">Subtitled (Japanese with English Subs)</option>
+                <option value="dub">Dubbed (English Voiceover)</option>
+              </select>
+              <span class="setting-desc">Preferred stream track when multiple versions are available.</span>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-toggle-row">
+                <div>
+                  <div class="setting-toggle-title">Auto-Play Next Episode</div>
+                  <span class="setting-desc">Automatically advance to the next aired episode when finished.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingAutoNext" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-toggle-row">
+                <div>
+                  <div class="setting-toggle-title">Auto-Rotate in Fullscreen</div>
+                  <span class="setting-desc">Switch to landscape automatically when video enters fullscreen (recommended for phones).</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingAutoRotate" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: Server & Network -->
+          <div id="paneServer" class="settings-pane">
+            <h4 class="settings-pane-heading">Server & Network Configuration</h4>
+            <div id="settingsRestartNotice" class="settings-restart-notice" style="display:none;" role="status">
+              <i data-feather="alert-circle"></i>
+              <span>Restart Erumi Desktop to apply Server Port or LAN binding changes.</span>
+            </div>
+            <div class="setting-group">
+              <label class="setting-label" for="settingPort">Server Port</label>
+              <input type="number" id="settingPort" class="setting-input" value="3000" min="1024" max="65535" aria-describedby="settingPortHint">
+              <span id="settingPortHint" class="setting-desc">Local HTTP port used by Erumi (1024–65535). Takes effect after restart.</span>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-toggle-row">
+                <div>
+                  <div class="setting-toggle-title">Auto-Launch Browser on Startup</div>
+                  <span class="setting-desc">Open the web interface in your default browser when running standalone server mode.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingAutoLaunch" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-toggle-row">
+                <div>
+                  <div class="setting-toggle-title">Local Network (LAN) Streaming</div>
+                  <span class="setting-desc">Allow devices on your local Wi-Fi to connect and stream.</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingBindAll" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 3: Cache & Storage -->
+          <div id="paneCache" class="settings-pane">
+            <h4 class="settings-pane-heading">Cache Management</h4>
+            <p class="setting-desc" style="margin-bottom: 16px;">
+              Erumi stores streaming manifests and AniList metadata in high-speed RAM and local storage for instant browsing.
+            </p>
+
+            <div class="cache-stat-grid">
+              <div class="cache-stat-card">
+                <span class="cache-stat-num" id="statCliCache">0</span>
+                <span class="cache-stat-label">In-Memory Cache Entries</span>
+              </div>
+              <div class="cache-stat-card">
+                <span class="cache-stat-num" id="statHistory">0</span>
+                <span class="cache-stat-label">Watch History Items</span>
+              </div>
+              <div class="cache-stat-card">
+                <span class="cache-stat-num" id="statWatchlist">0</span>
+                <span class="cache-stat-label">Saved in Library</span>
+              </div>
+            </div>
+
+            <div class="cache-action-row" style="margin-top: 20px;">
+              <button class="btn btn-sm btn-glass" onclick="app.clearBackendCache()">
+                <i data-feather="trash-2"></i>
+                <span>Flush In-Memory Cache</span>
+              </button>
+              <button class="btn btn-sm btn-glass" onclick="app.clearBrowserCache()">
+                <i data-feather="refresh-cw"></i>
+                <span>Reset Image Cache</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pane 4: System Info -->
+          <div id="paneSystem" class="settings-pane">
+            <h4 class="settings-pane-heading">System & Engine Info</h4>
+            <div class="system-info-list">
+              <div class="sys-info-row">
+                <span>Application</span>
+                <strong>Erumi Desktop (Teal Cinema Edition)</strong>
+              </div>
+              <div class="sys-info-row">
+                <span>Server Version</span>
+                <strong id="sysServerVersion">v2.9.0</strong>
+              </div>
+              <div class="sys-info-row">
+                <span>Streaming Engine</span>
+                <strong>Yorumi CLI + HLS.js Proxy</strong>
+              </div>
+              <div class="sys-info-row">
+                <span>Native Desktop Player</span>
+                <strong id="sysMpvStatus">Checking...</strong>
+              </div>
+              <div class="sys-info-row">
+                <span>Connected Server</span>
+                <strong id="sysLanAddress">http://localhost:3000</strong>
+              </div>
+            </div>
+            <!-- Change Server (visible in APK mode) -->
+            <div id="changeServerRow" style="display:none; margin-top:16px;">
+              <button class="btn btn-sm btn-glass" onclick="app.changeServer()" style="width:100%;">
+                <i data-feather="wifi"></i>
+                <span>Change Server Address</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="settings-modal-footer" id="settingsModalFooter">
+        <span id="settingsDirtyHint" class="settings-dirty-hint" style="display:none;">Unsaved changes</span>
+        <button type="button" class="btn btn-sm btn-glass" onclick="app.closeSettingsModal()">Cancel</button>
+        <button type="button" id="settingsSaveBtn" class="btn btn-sm btn-primary" onclick="app.saveSettingsFromModal()">
+          <i data-feather="check"></i>
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════
+       6. MOBILE BOTTOM NAVIGATION BAR (No Cast button on mobile!)
+       ═════════════════════════════════════════════════════ -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-item active" id="mobNavHome" aria-current="page" onclick="document.getElementById('mangaView').style.display='none'; app.loadLatest()">
+      <i data-feather="home"></i>
+      <span>Home</span>
+    </button>
+    <button type="button" class="mobile-nav-item" id="mobNavManga" onclick="window.erumiManga.openView()">
+      <i data-feather="book-open"></i>
+      <span>Manga</span>
+    </button>
+    <button type="button" class="mobile-nav-item" id="mobNavSearch" onclick="app.showSearchView()">
+      <i data-feather="search"></i>
+      <span>Search</span>
+    </button>
+    <button type="button" class="mobile-nav-item" id="mobNavLibrary" onclick="app.showLibrary()">
+      <i data-feather="bookmark"></i>
+      <span>Library</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification Container (outside inert overlays, highest z-index) -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="qrcode.min.js"></script>
+  <script src="app.js?v=2.9.0"></script>
+  <script src="manga.js?v=2.9.0"></script>
+  <script src="erumi_desktop_shell.js?v=2.9.0"></script>
+  <script>
+    feather.replace();
+  </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Erumi Desktop App Shell (Left Vertical Rail + Frameless Titlebar)
+   ========================================================================== */
+
+:root {
+  --shell-sidebar-w: 74px;
+  --shell-sidebar-expanded-w: 224px;
+  --shell-titlebar-h: 52px;
+  /* Legacy aliases kept for backwards compatibility */
+  --yorumi-sidebar-w: var(--shell-sidebar-w);
+  --yorumi-sidebar-expanded-w: var(--shell-sidebar-expanded-w);
+  --yorumi-titlebar-h: var(--shell-titlebar-h);
+}
+
+/* Hide desktop shell on mobile */
+.yorumi-sidebar,
+.yorumi-sidebar-toggle,
+.yorumi-mode-pill,
+.desktop-window-controls {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  body {
+    --active-sidebar-w: var(--shell-sidebar-w);
+    padding-left: var(--active-sidebar-w);
+    transition: padding-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  body.sidebar-expanded {
+    --active-sidebar-w: var(--shell-sidebar-expanded-w);
+  }
+
+  /* ── Left Vertical Sidebar Rail ───────────────────────────────────────── */
+  .yorumi-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--active-sidebar-w);
+    z-index: var(--z-sidebar);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-right: 1px solid var(--border-subtle);
+    padding: 12px 10px 14px;
+    transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .yorumi-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 6px 8px 14px;
+    margin-bottom: 8px;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    min-height: 52px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-main);
+  }
+
+  .yorumi-sidebar-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 18px var(--accent-glow);
+    flex-shrink: 0;
+  }
+
+  .yorumi-sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    white-space: nowrap;
+  }
+
+  body.sidebar-expanded .yorumi-sidebar-brand-text {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .yorumi-sidebar-brand-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+    line-height: 1.1;
+  }
+
+  .yorumi-sidebar-brand-sub {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+
+  .yorumi-sidebar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .yorumi-sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 10px 12px 4px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  body.sidebar-expanded .yorumi-sidebar-label {
+    opacity: 1;
+  }
+
+  .yorumi-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .yorumi-nav-item:active {
+    transform: scale(0.98);
+  }
+
+  .yorumi-nav-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .yorumi-nav-item:hover {
+    color: var(--text-primary);
+    background: var(--accent-soft);
+    border-color: var(--border-subtle);
+  }
+
+  .yorumi-nav-item.active {
+    color: var(--accent-ink);
+    background: var(--accent-gradient);
+    box-shadow: 0 6px 18px rgba(20, 184, 166, 0.28);
+  }
+
+  .yorumi-nav-item .yorumi-nav-text {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    flex: 1;
+  }
+
+  body.sidebar-expanded .yorumi-nav-item .yorumi-nav-text {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .yorumi-nav-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft-strong);
+    color: var(--accent-light);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  /* Show compact count badge on collapsed rail instead of hiding it */
+  body:not(.sidebar-expanded) .yorumi-nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    line-height: 1;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 0 0 2px var(--bg-surface);
+  }
+
+  .yorumi-nav-badge[data-count="0"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .yorumi-nav-item.active .yorumi-nav-badge {
+    background: rgba(5, 10, 14, 0.22);
+    color: var(--accent-ink);
+    box-shadow: none;
+  }
+
+  body:not(.sidebar-expanded) .yorumi-nav-item.active .yorumi-nav-badge {
+    background: var(--bg-main);
+    color: var(--accent-light);
+  }
+
+  /* ── Slim Top Titlebar ────────────────────────────────────────────────── */
+  .header {
+    height: var(--shell-titlebar-h);
+    background: var(--bg-glass);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    height: var(--shell-titlebar-h);
+    max-width: 100%;
+    padding: 0 14px 0 18px;
+    gap: 14px;
+  }
+
+  /* Hide redundant old top brand & horizontal nav links on desktop */
+  .header .brand,
+  .header .nav-links {
+    display: none !important;
+  }
+
+  .yorumi-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .yorumi-sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+
+  .yorumi-sidebar-toggle:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .yorumi-sidebar-toggle:active {
+    transform: scale(0.95);
+  }
+
+  .yorumi-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    border: 1px solid var(--border-accent);
+    color: var(--accent-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .header .search-container.desktop-search-only {
+    flex: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    height: 36px;
+  }
+
+  .header .search-input {
+    height: 36px;
+    font-size: 13px;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface-elevated);
+  }
+
+  /* Custom Frameless Desktop Window Controls */
+  body.is-pywebview .header-right-actions,
+  body.pywebview-controls-visible .header-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .desktop-window-controls {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  body.is-pywebview .desktop-window-controls,
+  body.pywebview-controls-visible .desktop-window-controls {
+    display: flex;
+  }
+
+  .win-ctrl-btn {
+    width: 36px;
+    height: 30px;
+    border: none;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .win-ctrl-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .win-ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text-primary);
+  }
+
+  .win-ctrl-btn.close:hover {
+    background: var(--danger);
+    color: #ffffff;
+  }
+
+  /* Keep sticky watch sidebar aligned with slim 52px desktop header */
+  .watch-sidebar {
+    top: calc(var(--shell-titlebar-h) + 16px);
+    height: calc(100vh - var(--shell-titlebar-h) - 36px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body,
+    .yorumi-sidebar,
+    .yorumi-sidebar-brand-text,
+    .yorumi-sidebar-label,
+    .yorumi-nav-item .yorumi-nav-text {
+      transition: none;
+    }
+  }
+}
