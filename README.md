@@ -13,7 +13,7 @@
 [![Inno Setup](https://img.shields.io/badge/Inno%20Setup-6-0F766E)](https://jrsoftware.org/isinfo.php)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Version](https://img.shields.io/badge/Version-2.9.0-14B8A6)](https://github.com/jhudel26/Erumi-Desktop/releases)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 *Frameless WebView2 Shell · Multi-Source Engine · HLS Proxy · LAN Streaming & Device Sync*
 
@@ -46,6 +46,30 @@
 | **Metadata & Recommendations** | Enriches show artwork and details across **AllAnime**, **TMDB**, **AniList**, and **Jikan (MAL)**, plus personalized recommendations and a 3D hero spotlight carousel. |
 | **Security & Hardening** | DNS-resolved SSRF validation with a trusted CDN allowlist, blocked private/loopback outbound targets, safe redirect handling, loopback-only admin actions, request body limits, and standard security headers (`nosniff`, `SAMEORIGIN`, `no-referrer`). |
 | **Local Persistence & PWA** | Stores configuration, WebView2 profile, and user data locally (app directory when writable, or `%APPDATA%\Erumi` when installed), paired with a service worker (`sw.js`) and offline fallback page. |
+
+---
+
+## Screenshots
+
+<div align="center">
+
+| Anime Home | Explore / Search | Video Player |
+|:---:|:---:|:---:|
+| ![Anime Home](Screenshots/home.png) | ![Explore / Search](Screenshots/search.png) | ![Video Player](Screenshots/watch.png) |
+
+| My Library | Manga & Manhua | Manga Details |
+|:---:|:---:|:---:|
+| ![My Library](Screenshots/library.png) | ![Manga & Manhua](Screenshots/manga.png) | ![Manga Details](Screenshots/manga_details.png) |
+
+| Manga Reader | Settings | Mobile / LAN Sync |
+|:---:|:---:|:---:|
+| ![Manga Reader](Screenshots/manga_reader.png) | ![Settings](Screenshots/settings.png) | ![Mobile / LAN Sync](Screenshots/lan_sync.png) |
+
+| About |
+|:---:|
+| ![About](Screenshots/about.png) |
+
+</div>
 
 ---
 
@@ -269,7 +293,7 @@ Default settings live in `erumi_config.json`:
 
 ## License
 
-Distributed under the **MIT License**.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information.
 
 ---
 

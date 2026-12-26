@@ -3,7 +3,7 @@
 #define MyAppName "Erumi"
 #define MyAppVersion "2.9.0"
 #define MyAppPublisher "Eru Studio"
-#define MyAppURL "https://github.com/jhudel26/Erumi"
+#define MyAppURL "https://github.com/jhudel26/Erumi-Desktop"
 #define MyAppExeName "ErumiDesktop.exe"
 
 [Setup]
