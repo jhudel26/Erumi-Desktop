@@ -627,10 +627,23 @@ class ErumiMangaManager {
     await this.loadDiscover();
   }
 
+  _abortPendingImages(container = document.getElementById('mangaContentArea')) {
+    if (!container) return;
+    container.querySelectorAll('img').forEach(img => {
+      try {
+        if (!img.complete) {
+          img.onerror = null;
+          img.removeAttribute('src');
+        }
+      } catch { /* ignore */ }
+    });
+  }
+
   async loadDiscover() {
     const area = document.getElementById('mangaContentArea');
     if (!area) return;
     const seq = ++this._discoverSeq;
+    this._abortPendingImages(area);
     area.innerHTML = this._skeletonGrid(12);
 
     try {
@@ -741,7 +754,7 @@ class ErumiMangaManager {
     return `
       <div class="manga-card" data-manga-key="${this._esc(key)}"${histAttr} role="button" tabindex="0">
         <div class="manga-card-poster">
-          <img src="${this._esc(this.proxyImg(item.coverUrl))}" alt="${this._esc(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='erumi.png'">
+          <img src="${this._esc(this.proxyImg(item.coverUrl))}" alt="${this._esc(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='erumi.png'">
           <span class="manga-card-type">${this._esc(item.contentType || 'MANHUA')}</span>
           ${removeBtn}
           <span class="manga-card-source">${this._esc(item.sourceName || item.sourceId || '')}</span>
@@ -842,6 +855,7 @@ class ErumiMangaManager {
     if (!area) return false;
     this._lastDetailMeta = meta;
     const seq = ++this._detailsSeq;
+    this._abortPendingImages(area);
     area.innerHTML = `
       <div class="loader-container">
         <div class="spinner"></div>
@@ -957,6 +971,7 @@ class ErumiMangaManager {
     }
     this._cancelScrollRestore();
     this._detachReaderScrollTracking();
+    this._abortPendingImages(document.getElementById('mangaContentArea'));
 
     const seq = ++this._chapterSeq;
     this.currentChapterIndex = index;
@@ -1329,6 +1344,7 @@ class ErumiMangaManager {
     this._cancelScrollRestore();
     this._detachReaderScrollTracking();
     const mount = document.getElementById('mangaReaderMount');
+    this._abortPendingImages(mount);
     if (mount) mount.innerHTML = '';
     document.body.classList.remove('modal-open');
     document.title = this.currentManga?.title ? `${this.currentManga.title} — Erumi` : 'Manga & Manhua — Erumi';

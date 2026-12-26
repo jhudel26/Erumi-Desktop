@@ -3721,7 +3721,7 @@ class ErumiHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 try:
                     max_img_bytes = 15 * 1024 * 1024  # 15 MB safety cap
                     req = urllib.request.Request(img_url, headers=hdrs)
-                    with _safe_urlopen(req, timeout=25) as resp:
+                    with _safe_urlopen(req, timeout=10) as resp:
                         raw_ct = (resp.headers.get("Content-Type", "image/jpeg").split(";")[0]).strip().lower()
                         allowed_img_types = {
                             "image/jpeg", "image/jpg", "image/png", "image/webp",

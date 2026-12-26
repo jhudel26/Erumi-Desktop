@@ -1,4 +1,4 @@
-const CACHE_NAME = 'erumi-pwa-v22';
+const CACHE_NAME = 'erumi-pwa-v23';
 const OFFLINE_PAGE = '/offline.html';
 
 const ASSETS = [

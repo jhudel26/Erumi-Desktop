@@ -8,6 +8,7 @@ Provides unified search, popular, latest, browse, details, chapters, and chapter
 from __future__ import annotations
 
 import copy
+import html as _html
 import json
 import re
 import threading
@@ -98,6 +99,33 @@ def _cache_set(key: Tuple[Any, ...], val: Any) -> None:
 def clear_manga_cache() -> None:
     with _CACHE_LOCK:
         _CACHE.clear()
+    with _COOLDOWN_LOCK:
+        _SOURCE_COOLDOWN.clear()
+
+
+# Short circuit-breaker for unreachable / DNS-failed sources so Auto aggregation stays fast.
+_COOLDOWN_LOCK = threading.Lock()
+_SOURCE_COOLDOWN: Dict[str, float] = {}
+_SOURCE_COOLDOWN_SEC = 300
+
+
+def _is_source_cooling_down(source_id: str) -> bool:
+    with _COOLDOWN_LOCK:
+        until = _SOURCE_COOLDOWN.get(source_id, 0.0)
+        if until <= time.monotonic():
+            _SOURCE_COOLDOWN.pop(source_id, None)
+            return False
+        return True
+
+
+def _mark_source_failed(source_id: str) -> None:
+    with _COOLDOWN_LOCK:
+        _SOURCE_COOLDOWN[source_id] = time.monotonic() + _SOURCE_COOLDOWN_SEC
+
+
+def _clear_source_cooldown(source_id: str) -> None:
+    with _COOLDOWN_LOCK:
+        _SOURCE_COOLDOWN.pop(source_id, None)
 
 
 def referer_for_image_url(url: str) -> Optional[str]:
@@ -264,6 +292,18 @@ def _extract_og_meta(soup: BeautifulSoup, prop: str) -> str:
     return (el.get("content") or "").strip() if el else ""
 
 
+def _clean_description(raw: Any) -> str:
+    """Strip HTML tags and decode entities from scraped synopsis text."""
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    text = _html.unescape(text)
+    if re.search(r"<[a-zA-Z/][^>]*>", text):
+        text = BeautifulSoup(text, "html.parser").get_text(separator="\n")
+    lines = [re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in text.splitlines()]
+    return "\n\n".join(ln for ln in lines if ln).strip()
+
+
 class BaseMangaSource:
     id: str = ""
     name: str = ""
@@ -297,8 +337,14 @@ class BaseMangaSource:
         hdrs = {"Referer": self.base_url + "/"}
         if headers:
             hdrs.update(headers)
-        resp = self._get_session().get(url, headers=hdrs, timeout=timeout, allow_redirects=True)
-        resp.raise_for_status()
+        req_timeout = timeout if isinstance(timeout, tuple) else (5, timeout)
+        try:
+            resp = self._get_session().get(url, headers=hdrs, timeout=req_timeout, allow_redirects=True)
+            resp.raise_for_status()
+        except requests.exceptions.ConnectionError:
+            _mark_source_failed(self.id)
+            raise
+        _clear_source_cooldown(self.id)
         # Default to UTF-8 when server omits charset (requests otherwise guesses ISO-8859-1)
         if not resp.encoding or resp.encoding.lower() in ("iso-8859-1", "latin-1"):
             resp.encoding = resp.apparent_encoding or "utf-8"
@@ -433,7 +479,7 @@ class ManhuaPlusSource(BaseMangaSource):
             "url": absolute,
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "author": author,
             "status": _parse_status(status_text),
             "contentType": _infer_content_type(genres, title, "MANHUA"),
@@ -656,7 +702,7 @@ class ElfToonSource(BaseMangaSource):
             "url": absolute,
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "status": _parse_status(status_text),
             "contentType": _infer_content_type(genres, title, "MANHUA"),
             "genres": genres,
@@ -893,7 +939,7 @@ class AsuraScansSource(BaseMangaSource):
             "url": absolute,
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "status": status,
             "contentType": _infer_content_type(genres, title, "MANHWA"),
             "genres": genres,
@@ -1180,7 +1226,7 @@ class FlameComicsSource(BaseMangaSource):
             "url": f"{self.base_url}/series/{sid}",
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "author": author,
             "status": _parse_status(series_obj.get("status")),
             "contentType": ctype,
@@ -1452,7 +1498,7 @@ class ManganatoSource(BaseMangaSource):
             "url": absolute,
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "status": "ONGOING",
             "contentType": _infer_content_type(genres, title, "MANGA"),
             "genres": genres,
@@ -1648,7 +1694,7 @@ class ManhuaScanSource(BaseMangaSource):
             "url": absolute,
             "title": title,
             "coverUrl": cover,
-            "description": description,
+            "description": _clean_description(description),
             "status": _parse_status(status_text),
             "contentType": "MANHUA",
             "genres": genres,
@@ -1763,11 +1809,14 @@ def _aggregate(fn_name: str, *args: Any, query: str = "", **kwargs: Any) -> Dict
     results_by_src: List[Tuple[str, List[Dict[str, Any]]]] = []
     has_next = False
     had_error = False
-    pool = ThreadPoolExecutor(max_workers=len(_SOURCES))
+    active_sources = [(sid, src) for sid, src in _SOURCES.items() if not _is_source_cooling_down(sid)]
+    if not active_sources:
+        active_sources = list(_SOURCES.items())
+    pool = ThreadPoolExecutor(max_workers=len(active_sources))
     try:
         future_map = {
             pool.submit(getattr(src, fn_name), *args, **kwargs): sid
-            for sid, src in _SOURCES.items()
+            for sid, src in active_sources
         }
         try:
             for fut in as_completed(future_map, timeout=16):

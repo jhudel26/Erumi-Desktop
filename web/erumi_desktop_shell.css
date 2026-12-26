@@ -320,6 +320,11 @@
     margin-left: auto;
   }
 
+  .header-right-actions .mobile-only-btn,
+  .header-right-actions .mobile-header-btn {
+    display: none !important;
+  }
+
   .desktop-window-controls {
     display: none;
     align-items: center;

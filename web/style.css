@@ -362,7 +362,8 @@ body {
 }
 
 @media (min-width: 769px) {
-  .mobile-only-btn {
+  .mobile-only-btn,
+  .mobile-header-btn {
     display: none;
   }
 }
